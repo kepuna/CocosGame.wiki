@@ -26,5 +26,27 @@
 <img width="477" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c08568e1-5efb-4d63-bbc1-7ce88c8ed772">
 
 
+## ✅ 增加敌人攻击
+
+敌人出击时候增加一个动画
+<img width="602" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c6ac696e-77ad-4036-9720-de5215d2d7a4">
+
+const enemyAttack: number = 3; // 敌人攻击力
+
+当玩家ap掉到0时，敌人开启攻击，这里需要用到hurt动画结束的回调， 可以在动画编辑器中设置一下（插入帧事件）：
+
+<img width="614" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/a44a976f-3664-4003-9965-34f40628de51">
+
+<img width="495" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/829bd02a-4511-43a2-9431-4e22b1232f55">
+
+起个名字点击保存
+
+<img width="621" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/a83d4e60-e19d-428d-a868-5074287dcec9">
+
+<img width="946" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/15a6ada0-4f9a-4a79-8f8a-9b68542f5d87">
+
+
+
+
 
 
