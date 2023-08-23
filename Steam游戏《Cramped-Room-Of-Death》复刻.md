@@ -17,9 +17,9 @@
 
 <img width="1279" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/09f11822-0a59-4e36-ac92-e45cb963d0d6">
 
-* ResizeMode 改成CONTANER ，表示子节点会把父容器撑开
-* AffectedByScale 代表是否受放大影响，这里☑️
-* SpacingX 和SpacingY 是调节item之间的间距
+* `ResizeMode` 改成CONTANER ，表示子节点会把父容器撑开
+* `AffectedByScale` 代表是否受放大影响，这里☑️
+* `SpacingX` 和`SpacingY` 是调节item之间的间距
 
 
 接着选中6个item，给他们添加button组件，并设置按钮缩放效果：
@@ -73,7 +73,6 @@ const Level: ILevel = {
     mapInfo
 }
 ```
-
 
 ## ✅ [04 - 根据数据动态生成TileMap瓦片地图](https://www.bilibili.com/video/BV1JL4y1M7Y4?p=4)
 
