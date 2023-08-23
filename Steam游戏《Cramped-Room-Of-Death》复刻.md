@@ -77,6 +77,91 @@ const Level: ILevel = {
 ## ✅ [04 - 根据数据动态生成TileMap瓦片地图](https://www.bilibili.com/video/BV1JL4y1M7Y4?p=4)
 
 
+因为地图时动态生成，所以需要往Canvas上挂在一个脚本：`BattleManager.ts` ; 创建一个脚本 TileMapManager，专门负责管理TileMap的逻辑
+
+```typescript
+// 文件 TileMapManager.ts
+@ccclass
+export default class TileMapManager extends cc.Component {
+    // 实现init方法: 导入之前定义的瓦片Levels/..
+    init() {
+        const level = Levels[`level${1}`]
+        console.log(level);
+    }
+}
+
+// 文件 BattleManager.ts
+@ccclass
+export default class BattleManager extends cc.Component {
+    start() {
+        this.generateTileMap()
+    }
+    // 生成瓦片地图
+    generateTileMap() {
+        // 创建舞台：因为人物和地图都是放在同一个容器，这个容器叫做舞台（`stage`）
+        const stage: cc.Node = new cc.Node()
+        stage.setParent(this.node)
+
+        const tileMap: cc.Node = new cc.Node()
+        tileMap.setParent(stage)
+
+        const tileMapManager = tileMap.addComponent(TileMapManager)
+        tileMapManager.init()
+    }
+}
+```
+
+<img width="631" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/b68559d9-69e4-4204-afb3-fb729ad6bea9">
+
+到这里，地图信息已经拿到了，接着就可以根据这个二维数组去渲染了
+
+```typescript
+@ccclass
+export default class TileMapManager extends cc.Component {
+    // 实现init方法: 导入之前定义的瓦片Levels/..
+    async init() {
+        const { mapInfo } = Levels[`level${1}`]
+        // 因为要awiat 这个loadRes，所以init要改成async
+        const spriteFrames = await this.loadRes()
+        // console.log(spriteFrames)
+
+        for (let i = 0; i < mapInfo.length; i++) {
+            const column = mapInfo[i];
+            for (let j = 0; j < column.length; j++) {
+                const item = column[j];
+                // 因为瓦片地图有一些是空的，所以，对空的进行跳过
+                if (item.src === null || item.type === null) {
+                    continue
+                }
+
+                const node = new cc.Node()
+                const sprite = node.addComponent(cc.Sprite)
+                const imgSrc = `tile（${item.src}）`
+                sprite.spriteFrame = spriteFrames.find(v => v.name === imgSrc)
+            }
+        }
+    }
+
+    loadRes() {
+        return new Promise<cc.SpriteFrame[]>((resolve, reject) => {
+            // cc.loader.loadResDir
+            cc.resources.loadDir('ui/tile/tile', cc.Asset, function (err, assets: cc.Asset[]) {
+                if (err) {
+                    console.log(err)
+                    reject(err)
+                    return
+                }
+                console.log(assets)
+
+                resolve(assets as cc.SpriteFrame[])
+            })
+        });
+    }
+}
+
+```
+
+<img width="923" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/98ce3c98-f29d-4a10-aa44-4745271acea8">
 
 
 
