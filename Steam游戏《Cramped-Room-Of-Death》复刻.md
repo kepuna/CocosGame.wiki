@@ -9,3 +9,75 @@
 
 * 第三个是真正游戏的场景
 <img width="263" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/31ba3348-b00a-4a96-8d9a-40930435250b">
+
+## ✅ 02-[使用Widget、Layout组件完成UI布局](https://www.bilibili.com/video/BV1JL4y1M7Y4?p=2)
+
+
+创建空节点：Controller节点，给它添加一个UI组件：Layout；再加一个Weight组件，让它靠在屏幕下方
+
+<img width="1279" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/09f11822-0a59-4e36-ac92-e45cb963d0d6">
+
+* ResizeMode 改成CONTANER ，表示子节点会把父容器撑开
+* AffectedByScale 代表是否受放大影响，这里☑️
+* SpacingX 和SpacingY 是调节item之间的间距
+
+
+接着选中6个item，给他们添加button组件，并设置按钮缩放效果：
+
+<img width="304" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/b964f86f-140c-484b-a48a-67f0152bf4a8">
+
+## ✅ [03 - 定义TileMap瓦片地图二维数据和类型](https://www.bilibili.com/video/BV1JL4y1M7Y4?p=3)
+
+瓦片地图直接用作者做好的：
+
+<img width="300" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/fc365f88-5748-4176-b649-7fc4b7ed2f4f">
+
+因为我们的关卡，不光有瓦片地图信息， 还有玩家信息，敌人信息… 所以我们可以把它封装成一个关卡信息，叫Level，然后再把这个Level暴露出去，供外界使用:
+
+<img width="853" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/cdfb172c-b50c-408c-ba0e-93e99be75f0c">
+
+
+因为我们的游戏会有很多关卡，所以这里也在建立一个`index.ts`的入口文件来导入所有的关卡。再将所有的关卡都暴露出去，这样就有一个统一的入口：
+
+```typescript
+// 文件路径 levels/index.ts
+
+import { TILE_TYPE_ENUM } from "../enums";
+import level1 from "./level1";
+
+// 接口
+export interface ITile {
+    src: number | null,
+    type: TILE_TYPE_ENUM | null,
+}
+
+export interface ILevel {
+    mapInfo: Array<Array<ITile>> // mapInfo：是个二维数组
+}
+
+const Levels = {
+    level1
+    // ...之后每增加一个level的关卡都在这里导入即可
+}
+export default Levels
+```
+
+* 最好都指定一下ts的数据类型，这样才会有自动补全提示
+* 我们地图可能是空的，它可能有的地方没有对着瓦片，所以可能是null， 所以要写成 ` src:number｜null` 
+
+同样，定义一个 ILevel 接口，把这个ILevel类型赋给我们的level，这样就会有类型提示了：
+
+```typescript
+// 文件路径 levels/level1.ts
+const Level: ILevel = {
+    mapInfo
+}
+```
+
+
+## ✅ [04 - 根据数据动态生成TileMap瓦片地图](https://www.bilibili.com/video/BV1JL4y1M7Y4?p=4)
+
+
+
+
+
