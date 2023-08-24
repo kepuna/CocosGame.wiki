@@ -121,39 +121,42 @@ export default class TileMapManager extends cc.Component {
     // 实现init方法: 导入之前定义的瓦片Levels/..
     async init() {
         const { mapInfo } = Levels[`level${1}`]
-        // 因为要awiat 这个loadRes，所以init要改成async
-        const spriteFrames = await this.loadRes()
-        // console.log(spriteFrames)
-
+        const spriteFrames = await this.loadRes() // 要awiat这个loadRes, init要改成async
         for (let i = 0; i < mapInfo.length; i++) {
             const column = mapInfo[i];
             for (let j = 0; j < column.length; j++) {
                 const item = column[j];
-                // 因为瓦片地图有一些是空的，所以，对空的进行跳过
+                // 因为瓦片地图有一些是空的，所以对空的进行跳过
                 if (item.src === null || item.type === null) {
                     continue
                 }
+                const imgSrc = `tile (${item.src})`
+                let node = new cc.Node(); // 创建一个节点
+                let sprite = node.addComponent(cc.Sprite);
+                sprite.spriteFrame = spriteFrames.find(v => v.name === imgSrc) || spriteFrames[0]
+                // 这里必须把 Sprite.SizeMode 设置成 CUSTOM ，不然修改 setContentSize 不起作用
+                sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM
 
-                const node = new cc.Node()
-                const sprite = node.addComponent(cc.Sprite)
-                const imgSrc = `tile（${item.src}）`
-                sprite.spriteFrame = spriteFrames.find(v => v.name === imgSrc)
+                node.setPosition(i * TILE_WIDTH, -j * TILE_HEIGHT)
+                node.setContentSize(TILE_WIDTH, TILE_HEIGHT)
+                this.node.addChild(node);
             }
         }
     }
 
     loadRes() {
         return new Promise<cc.SpriteFrame[]>((resolve, reject) => {
-            // cc.loader.loadResDir
-            cc.resources.loadDir('ui/tile/tile', cc.Asset, function (err, assets: cc.Asset[]) {
+            // cc.SpriteAtlas 加载plist类型文件
+            cc.resources.loadDir('ui/tile/tile', cc.SpriteAtlas, function (err, atlas: cc.SpriteAtlas[]) {
                 if (err) {
-                    console.log(err)
+                    console.error('Failed to load plist file:', err);
                     reject(err)
                     return
                 }
-                console.log(assets)
-
-                resolve(assets as cc.SpriteFrame[])
+                const spriteAtlas = atlas[0]
+                // 获取plist下的 SpriteFrames 图集
+                const spriteFrames = spriteAtlas.getSpriteFrames()
+                resolve(spriteFrames)
             })
         });
     }
@@ -161,7 +164,6 @@ export default class TileMapManager extends cc.Component {
 
 ```
 
-<img width="923" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/98ce3c98-f29d-4a10-aa44-4745271acea8">
-
+<img width="379" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/79f2300b-9bb3-4b04-8a89-28ca7b695236">
 
 
