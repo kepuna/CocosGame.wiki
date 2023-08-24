@@ -167,3 +167,6 @@ export default class TileMapManager extends cc.Component {
 <img width="379" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/79f2300b-9bb3-4b04-8a89-28ca7b695236">
 
 
+## ✅ 05- 定义TileManager 分离生成逻辑
+
+
