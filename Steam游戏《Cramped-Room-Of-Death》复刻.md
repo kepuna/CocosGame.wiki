@@ -169,4 +169,63 @@ export default class TileMapManager extends cc.Component {
 
 ## ✅ 05- 定义TileManager 分离生成逻辑
 
+新建脚本：TIleManeger.js 
+
+```typescript
+const { ccclass, property } = cc._decorator;
+
+export const TILE_WIDTH = 55
+export const TILE_HEIGHT = 55
+
+@ccclass
+export default class TileManager extends cc.Component {
+    init(spriteFrame: cc.SpriteFrame, i: number, j: number) {
+        const sprite = this.node.addComponent(cc.Sprite)
+        sprite.spriteFrame = spriteFrame
+        // 这里必须把 Sprite.SizeMode 设置成 CUSTOM ，不然修改 setContentSize 不起作用
+        sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM
+
+        this.node.setPosition(i * TILE_WIDTH, -j * TILE_HEIGHT)
+        this.node.setContentSize(TILE_WIDTH, TILE_HEIGHT)
+    }
+}
+```
+
+修改TileMapManager脚本如下：
+
+<img width="1053" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/d9a60ec6-4e4a-478a-af06-462c18378022">
+
+
+接着，就是对地图进行适配。首先这个地图，左下角是它的原点。 我们只要让它偏移地图的一半，这样地图就居中了。 怎么实现？
+
+* 首先获取地图的大小。地图信息在TileMapManager
+* 在BattleManager 中没有很好的办法拿到这些信息。 因此，需要一个数据中心：DataManager.ts，来存放这些通用的数据。 
+
+## ✅ DataManager数据中心
+
+新建Runtime文件夹，用来存放一些单例.
+
+```typescript
+//  DataManager 单例类 
+import { ITile } from "../script/levels";
+
+class DataManager {
+    mapInfo: Array<Array<ITile>>
+    mapRowCount: number
+    mapColumnCount: number
+}
+
+export const DataManagerInstance = new DataManager()
+```
+
+数据单例定义好后， 在需要的地方给这个单例`存数据`:
+
+<img width="958" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/09d5106c-5e4d-4b8d-9029-23997eefeee3">
+
+<img width="868" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/f89421c9-a76a-4c23-bcc3-7ba6ae96fa84">
+
+地图位置展示就好了：
+
+<img width="375" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/7462ab96-9bef-4dea-b081-100c6e9b49c8">
+
 
