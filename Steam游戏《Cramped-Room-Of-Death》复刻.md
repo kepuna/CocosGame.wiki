@@ -229,3 +229,47 @@ export const DataManagerInstance = new DataManager()
 <img width="375" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/7462ab96-9bef-4dea-b081-100c6e9b49c8">
 
 
+## ✅ 使用泛型单例模式，优化DataManager
+
+新建基类 Singleton.ts 
+
+```typescript
+export default class Singleton {
+    private static _instance: any = null
+
+    static GetInstance<T>(): T {
+        if (this._instance === null) {
+            this._instance = new this()
+        }
+        return this._instance
+    }
+}
+```
+
+然后，让DataManager继承自它
+```typescript
+export default class DataManager extends Singleton {
+    static get Instance() {
+        return super.GetInstance<DataManager>()
+    }
+
+    mapInfo: Array<Array<ITile>>
+    mapRowCount: number
+    mapColumnCount: number
+}
+```
+
+改造BattleManager:
+
+<img width="919" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/3d4e9bab-e83d-4fc2-b8e3-433cd021cf15">
+
+<img width="742" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/05e8700c-350e-49a0-83ab-190829eff7e1">
+
+改造TileMapManager:
+
+<img width="996" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/a00f79a5-2e3f-49f8-9feb-739eb84610c8">
+
+这个loadRes现在是写在TileMapManager中，其实我们应该创建一个ResourceManager， 来统一资源的导入管理。  
+
+
+
