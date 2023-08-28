@@ -246,18 +246,10 @@ export default class Singleton {
 }
 ```
 
-然后，让DataManager继承自它
-```typescript
-export default class DataManager extends Singleton {
-    static get Instance() {
-        return super.GetInstance<DataManager>()
-    }
+然后，让DataManager继承自它：
 
-    mapInfo: Array<Array<ITile>>
-    mapRowCount: number
-    mapColumnCount: number
-}
-```
+<img width="714" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/33dadf0c-953b-4fd0-aab4-915884f397d5">
+
 
 改造BattleManager:
 
@@ -271,5 +263,55 @@ export default class DataManager extends Singleton {
 
 这个loadRes现在是写在TileMapManager中，其实我们应该创建一个ResourceManager， 来统一资源的导入管理。  
 
+```typescript
+// ResourceManager.ts 
+export default class ResourceManager extends Singleton {
+    static get Instance() {
+        return super.GetInstance<ResourceManager>()
+    }
+
+    // 'ui/tile/tile'
+    loadPlist(path: string) {
+        return new Promise<cc.SpriteFrame[]>((resolve, reject) => {
+            // cc.SpriteAtlas 加载plist类型文件
+            cc.resources.loadDir(path, cc.SpriteAtlas, function (err, atlas: cc.SpriteAtlas[]) {
+                if (err) {
+                    console.error('Failed to load plist file:', err);
+                    reject(err)
+                    return
+                }
+                const spriteAtlas = atlas[0]
+                // 获取plist下的 SpriteFrames 图集
+                const spriteFrames = spriteAtlas.getSpriteFrames()
+                resolve(spriteFrames)
+            })
+        });
+    }
+}
+```
+
+➡️ 随机瓦片样式
+
+地图的样式，有一定的随机性。 比如地面的瓦片样式有4种，可以随机生成地面的样式
+
+<img width="767" alt="Pasted Graphic 37" src="https://github.com/kepuna/CocosGame/assets/9129983/60f564ed-56bf-493e-930a-b65b92aee6c1">
+
+
+```typescript
+// Utils.ts
+// 随机范围(生成start到end间的一个随机数)
+export const randomByRange = (start: number, end: number) => {
+    return Math.floor(start + (end - start) * Math.random())
+}
+```
+
+
+修改 TileMapManager.ts 文件。修改 const imgSrc = `tile (${item.src})` 的随机性：
+
+<img width="617" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/3a480b9d-16cc-4c44-81fd-6cda532a98f5">
+
+结果如下：
+
+<img width="360" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/e18e4b55-6574-4ee2-983a-e03592543dff">
 
 
