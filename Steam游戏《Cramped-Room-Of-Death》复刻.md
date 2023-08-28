@@ -315,3 +315,9 @@ export const randomByRange = (start: number, end: number) => {
 <img width="360" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/e18e4b55-6574-4ee2-983a-e03592543dff">
 
 
+## ✅ 定义EventManager事件中心
+
+
+点击下面6个按钮，进行地图的切换， 那么点击按钮怎么和舞台进行交互？比较优雅的方式：通过定义一个EventManager事件中心，实现发布订阅模式。
+
+
