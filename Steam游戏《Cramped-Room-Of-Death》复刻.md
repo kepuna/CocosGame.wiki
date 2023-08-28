@@ -320,4 +320,76 @@ export const randomByRange = (start: number, end: number) => {
 
 点击下面6个按钮，进行地图的切换， 那么点击按钮怎么和舞台进行交互？比较优雅的方式：通过定义一个EventManager事件中心，实现发布订阅模式。
 
+```typescript
+import Singleton from "../base/Singleton";
 
+interface IItem {
+    func: Function,
+    ctx: unknown
+}
+
+export default class EventManager extends Singleton {
+    static get Instance() {
+        return super.GetInstance<EventManager>()
+    }
+
+    private eventDict: Map<string, Array<IItem>> = new Map()
+
+    // 注册事件. ctx:上下文
+    on(eventName: string, func: Function, ctx?: unknown) {
+        if (this.eventDict.has(eventName)) {
+            this.eventDict.get(eventName).push({ func, ctx })
+        } else {
+            this.eventDict.set(eventName, [{ func, ctx }])
+        }
+    }
+
+    off(eventName: string, func: Function) {
+        if (this.eventDict.has(eventName)) {
+            // ???  findIndex
+            const index = this.eventDict.get(eventName).findIndex(i => i.func === func)
+            index > -1 && this.eventDict.get(eventName).splice(index, 1)
+        }
+    }
+
+    emit(eventName: string, ...parmas: unknown[]) {
+        if (this.eventDict.has(eventName)) {
+            this.eventDict.get(eventName).forEach(({ func, ctx }) => {
+                ctx ? func.apply(ctx, parmas) : func(...parmas)
+            })
+        }
+    }
+    clear() {
+        this.eventDict.clear()
+    }
+}
+```
+
+
+## ✅ 通过EventManager实现关卡切换
+
+需要在DataManager中定义一个字段 levelIndex，标记关卡等级
+
+在`BattleManager` 中定义切换下一关的方法：
+
+<img width="520" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/2cacfeec-40ea-4cae-8efa-3a31d9571039">
+
+定义事件枚举：
+
+```typescript
+// 事件枚举
+export enum EVENT_ENUM {
+    NEXT_LEVEL = "NEXT_LEVEL",
+}
+```
+
+接着，在 BattleManager中绑定事件：
+
+```typescript
+onLoad() {
+    EventManager.Instance.on(EVENT_ENUM.NEXT_LEVEL, this.nextLevel, this)
+}
+onDestroy() {
+    EventManager.Instance.off(EVENT_ENUM.NEXT_LEVEL, this.nextLevel)
+}
+```
