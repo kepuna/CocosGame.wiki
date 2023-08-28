@@ -393,3 +393,41 @@ onDestroy() {
     EventManager.Instance.off(EVENT_ENUM.NEXT_LEVEL, this.nextLevel)
 }
 ```
+
+在 `ControllerManager`脚本绑定到`Controller`节点上，
+
+给某个button绑定事件
+
+<img width="437" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/f37fa2aa-1cf0-4238-817f-f2ee36cff8b8">
+
+点击按钮时，通过 ControllerManager中handleControl触发事件
+
+```typescript
+@ccclass
+export default class ControllerManager extends cc.Component {
+    handleControl() {
+        EventManager.Instance.emit(EVENT_ENUM.NEXT_LEVEL)
+    }
+}
+```
+
+还有一点，需要在切换下一个关卡前，清理下之前的关卡数据：
+
+```typescript
+// 清空下关卡
+clearLevel() {
+    this.stageNode.destroyAllChildren()
+    DataManager.Instance.reset()
+}
+```
+
+<img width="363" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/543bfbb8-81aa-4002-b10f-4cba4ff3620e">
+
+## ✅ Animation可视化编辑实现Player人物渲染
+
+
+
+
+
+
+
