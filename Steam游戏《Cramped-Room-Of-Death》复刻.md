@@ -425,9 +425,11 @@ clearLevel() {
 
 ## ✅ Animation可视化编辑实现Player人物渲染
 
+如果每次手动拖拽来编辑动画，1个人物有4个方向，每个方向10几组动画，非常繁琐。所以一般都是用程序来实现人物渲染。
 
+## ✅ Animation程序化编辑实现Player人物渲染
 
+在BattleManager中生成Player
 
-
-
+<img width="702" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/fb5e2a45-943e-410d-a3a2-10b58de7650e">
 
