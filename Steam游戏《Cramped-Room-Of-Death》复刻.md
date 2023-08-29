@@ -435,3 +435,31 @@ clearLevel() {
 
 
 <img width="1031" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/4e72bdc4-c19d-42b2-889a-c1e7ad73cf2b">
+
+
+## ✅ Player 人物的移动
+
+```typescript 
+   async init() {
+        await this.render()
+        EventManager.Instance.on(EVENT_ENUM.PLAYER_CTRL, this.move, this)
+    }
+
+    move(inputDirection: CONTROLLER_ENUM) {
+        if (inputDirection === CONTROLLER_ENUM.TOP) {
+            this.targetY -= 1
+        } else if (inputDirection === CONTROLLER_ENUM.BOTTOM) {
+            this.targetY += 1
+        } else if (inputDirection === CONTROLLER_ENUM.LEFT) {
+            this.targetX -= 1
+        } else if (inputDirection === CONTROLLER_ENUM.RIGHT) {
+            this.targetX += 1
+        }
+    }
+```
+
+## ✅ FSM 有限状态机
+
+<img width="919" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/5dfb45f5-792e-4285-bbde-0f2302d821b7">
+
+定义一个 PlayerStateMachine.ts 
