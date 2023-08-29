@@ -433,3 +433,5 @@ clearLevel() {
 
 <img width="702" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/fb5e2a45-943e-410d-a3a2-10b58de7650e">
 
+
+<img width="1031" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/4e72bdc4-c19d-42b2-889a-c1e7ad73cf2b">
