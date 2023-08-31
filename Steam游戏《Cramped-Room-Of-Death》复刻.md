@@ -463,3 +463,330 @@ clearLevel() {
 <img width="919" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/5dfb45f5-792e-4285-bbde-0f2302d821b7">
 
 定义一个 PlayerStateMachine.ts 
+
+* 需要一个参数列表和一个状态机列表
+
+```typescript
+// PlayerStateMachine.ts 
+type ParamsValueType = boolean | number
+
+export interface IParamsValue {
+    type: FSM_PARAMS_TYPE_ENUM,
+    value: ParamsValueType
+}
+
+//.....
+
+// 有限状态机 参数列表
+params: Map<string, IParamsValue> = new Map()
+// 状态机列表
+stateMachines: Map<string, State> = new Map()
+// 当前State
+private _currentState: State = null
+```
+
+我们的状态切换，是根据当前是什么状态和参数，来决定下一个State，所以需要当前的State。给_currentState增加get和set方法。
+
+通过上图可知，每一个State都会有播放动画的能力，所以它需要知道自己的AnimationClip ， 比如是idle的clip，还是attack的clip ？
+
+```typescript
+
+export default class State {
+    private animationClip: cc.AnimationClip = null;
+    constructor(
+        private fsm: PlayerStateMachine,
+        private path: string,
+        private wrapMode: cc.WrapMode = cc.WrapMode.Normal) {
+        this.init()
+    }
+    async init() {
+
+        // 为animation组件添加动画剪辑，并设置动画的各个属性。
+        // frames 这是一个 SpriteFrame 的数组； 每秒多少帧
+        this.animationClip = cc.AnimationClip.createWithSpriteFrames(spriteFrames, SECOND_FRAMES);
+        this.animationClip.name = this.path
+        this.animationClip.duration = spriteFrames.length * ANIMATION_SPEED // 这个动画剪辑的周期
+        this.animationClip.wrapMode = this.wrapMode;
+    }
+    
+    run() {
+       // 执行动画
+    }
+}
+```
+
+接下来，初始化参数列表和状态机列表
+
+```typescript
+// PlayerStateMachine.ts 
+
+async init() {
+        // animation 组件
+        this.animationComponent = this.addComponent(cc.Animation)
+        // 初始化参数列表
+        this.initParams()
+        // 初始化状态机列表
+        this.initStateMachine()
+
+        await Promise.all(this.waitingList)
+}
+initParams() {
+        this.params.set(PARAMS_NAME_ENUM.IDEL, getInitParamsTrigger())
+        this.params.set(PARAMS_NAME_ENUM.TURN_LEFT, getInitParamsTrigger())
+}
+initStateMachine() {
+        this.stateMachines.set(PARAMS_NAME_ENUM.IDEL, new State(this, 'ui/player/idle/top/idle', cc.WrapMode.Loop))
+        this.stateMachines.set(PARAMS_NAME_ENUM.TURN_LEFT, new State(this, 'ui/player/turnleft/top/turnleft', cc.WrapMode.Normal))
+}
+```
+
+接着，就要定义两个状态之间的Transtion（就是判断条件）
+
+```typescript
+// PlayerStateMachine.ts 
+run() {
+        switch (this.currentState) {
+            case this.stateMachines.get(PARAMS_NAME_ENUM.TURN_LEFT):
+            case this.stateMachines.get(PARAMS_NAME_ENUM.IDEL):
+                if (this.params.get(PARAMS_NAME_ENUM.TURN_LEFT)) {
+                    this.currentState = this.stateMachines.get(PARAMS_NAME_ENUM.TURN_LEFT)
+                } else if (this.params.get(PARAMS_NAME_ENUM.IDEL)) {
+                    this.currentState = this.stateMachines.get(PARAMS_NAME_ENUM.IDEL)
+                }
+                break;
+            default:
+                this.currentState = this.stateMachines.get(PARAMS_NAME_ENUM.IDEL)
+                break;
+        }
+}
+```
+
+* 先判断当前处于什么状态
+
+<img width="612" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c41cdc49-b2c1-4981-b236-12335a3e128a">
+
+我们无法保证 setParams这段设置，一定是在 init后执行。因为init的内部包含了一段异步的逻辑， 就是State的资源加载逻辑是异步的：
+
+```typescript
+// State.ts 
+const spriteFrames = await ResourceManager.Instance.loadPlist(this.path)
+```
+
+所以，应该把 `ResourceManager.Instance.loadPlist(this.path)` 这段资源加载逻辑，放到一个Promise 的list里面，等到所有的资源都加载完了，我们再退出  `PlayerStateMachine` 的 `initStateMachine` 方法。所以定义一个 Promis list 的数组
+
+```typescript
+// PlayerStateMachine
+waitingList: Array<Promise<cc.SpriteFrame[]>> = []
+```
+
+<img width="907" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/f52c2175-7e2e-4fe5-bb56-ff08d51768c3">
+
+<img width="1122" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/2c1d2b3d-ea0c-4def-8b17-c5c502a0808a">
+
+最后整体的代码
+
+PlayerStateMachine.ts
+```typescript
+import State from "../../base/State";
+import { FSM_PARAMS_TYPE_ENUM, PARAMS_NAME_ENUM } from "../enums";
+
+const { ccclass, property } = cc._decorator;
+
+type ParamsValueType = boolean | number
+
+export interface IParamsValue {
+    type: FSM_PARAMS_TYPE_ENUM,
+    value: ParamsValueType
+}
+
+export const getInitParamsTrigger = () => {
+    return {
+        type: FSM_PARAMS_TYPE_ENUM.TRIGGER,
+        value: false
+    }
+}
+
+@ccclass
+export default class PlayerStateMachine extends cc.Component {
+
+    // 当前State
+    private _currentState: State = null
+
+    // 有限状态机 参数列表
+    params: Map<string, IParamsValue> = new Map()
+    // 状态机列表
+    stateMachines: Map<string, State> = new Map()
+    // 动画组件
+    animationComponent: cc.Animation = null
+
+    // Promise list
+    waitingList: Array<Promise<cc.SpriteFrame[]>> = []
+
+    getParams(paramName: string) {
+        if (this.params.has(paramName)) {
+            return this.params.get(paramName).value
+        }
+    }
+
+    setParams(paramName: string, value: ParamsValueType) {
+        if (this.params.has(paramName)) {
+            this.params.get(paramName).value = value
+            this.run()
+        }
+    }
+
+    get currentState() {
+        return this._currentState
+    }
+    set currentState(newState) {
+        this._currentState = newState
+        this.currentState.run()
+    }
+
+    async init() {
+        // animation 组件
+        this.animationComponent = this.addComponent(cc.Animation)
+        // 初始化参数
+        this.initParams()
+        // 初始化状态机
+        this.initStateMachine()
+
+        await Promise.all(this.waitingList)
+    }
+    initParams() {
+        this.params.set(PARAMS_NAME_ENUM.IDEL, getInitParamsTrigger())
+        this.params.set(PARAMS_NAME_ENUM.TURN_LEFT, getInitParamsTrigger())
+    }
+    initStateMachine() {
+        this.stateMachines.set(PARAMS_NAME_ENUM.IDEL, new State(this, 'ui/player/idle/top/idle', cc.WrapMode.Loop))
+        this.stateMachines.set(PARAMS_NAME_ENUM.TURN_LEFT, new State(this, 'ui/player/turnleft/top/turnleft', cc.WrapMode.Normal))
+    }
+
+    run() {
+        switch (this.currentState) {
+            case this.stateMachines.get(PARAMS_NAME_ENUM.TURN_LEFT):
+            case this.stateMachines.get(PARAMS_NAME_ENUM.IDEL):
+                if (this.params.get(PARAMS_NAME_ENUM.TURN_LEFT)) {
+                    this.currentState = this.stateMachines.get(PARAMS_NAME_ENUM.TURN_LEFT)
+                } else if (this.params.get(PARAMS_NAME_ENUM.IDEL)) {
+                    this.currentState = this.stateMachines.get(PARAMS_NAME_ENUM.IDEL)
+                }
+                break;
+            default:
+                this.currentState = this.stateMachines.get(PARAMS_NAME_ENUM.IDEL)
+                break;
+        }
+    }
+}
+
+```
+
+PlayerManager.ts
+```typescript
+
+@ccclass
+export default class PlayerManager extends cc.Component {
+
+    private x: number = 0
+    private y: number = 0
+    private targetX: number = 0
+    private targetY: number = 0
+    private readonly speed = 1 / 10 // 移动速度
+    fsm: PlayerStateMachine
+
+    async init() {
+        // 添加sprite组件
+        const sprite = this.node.addComponent(cc.Sprite)
+        sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM
+        sprite.node.setContentSize(TILE_WIDTH * 4, TILE_HEIGHT * 4)
+
+        // Player 的状态机
+        this.fsm = this.addComponent(PlayerStateMachine)
+        await this.fsm.init()
+        // 最初让人物是idle动画
+        this.fsm.setParams(PARAMS_NAME_ENUM.IDEL, true)
+
+        EventManager.Instance.on(EVENT_ENUM.PLAYER_CTRL, this.move, this)
+    }
+
+    update() {
+        this.updateXY()
+        this.node.setPosition(this.x * TILE_WIDTH - TILE_WIDTH * 1.5, -this.y * TILE_HEIGHT + TILE_HEIGHT * 1.5)
+    }
+
+    updateXY() {
+        if (this.targetX < this.x) {
+            this.x -= this.speed
+        } else if (this.targetX > this.x) {
+            this.x += this.speed
+        }
+
+        if (this.targetY < this.y) {
+            this.y -= this.speed
+        } else if (this.targetY > this.y) {
+            this.y += this.speed
+        }
+
+        // 容错处理，防止人物鬼畜
+        if (Math.abs(this.targetX - this.x) <= 0.1 && Math.abs(this.targetY - this.y) <= 0.1) {
+            this.x = this.targetX
+            this.y = this.targetY
+        }
+    }
+
+    move(inputDirection: CONTROLLER_ENUM) {
+        if (inputDirection === CONTROLLER_ENUM.TOP) {
+            this.targetY -= 1
+        } else if (inputDirection === CONTROLLER_ENUM.BOTTOM) {
+            this.targetY += 1
+        } else if (inputDirection === CONTROLLER_ENUM.LEFT) {
+            this.targetX -= 1
+        } else if (inputDirection === CONTROLLER_ENUM.RIGHT) {
+            this.targetX += 1
+        } else if (inputDirection === CONTROLLER_ENUM.TURN_LEFT) {
+            this.fsm.setParams(PARAMS_NAME_ENUM.TURN_LEFT, true)
+        }
+    }
+}
+
+```
+
+State.ts
+```typescript
+import ResourceManager from "../runtime/ResourceManager";
+import PlayerStateMachine from "../script/player/PlayerStateMachine";
+
+const SECOND_FRAMES = 8  // 每秒帧数
+const ANIMATION_SPEED = 1 / SECOND_FRAMES
+
+export default class State {
+    private animationClip: cc.AnimationClip = null;
+    constructor(
+        private fsm: PlayerStateMachine,
+        private path: string,
+        private wrapMode: cc.WrapMode = cc.WrapMode.Normal) {
+        this.init()
+    }
+    async init() {
+        const promise = ResourceManager.Instance.loadPlist(this.path)
+        this.fsm.waitingList.push(promise)
+        const spriteFrames = await promise
+
+        // 为animation组件添加动画剪辑，并设置动画的各个属性。
+        // frames 这是一个 SpriteFrame 的数组； 每秒多少帧
+        this.animationClip = cc.AnimationClip.createWithSpriteFrames(spriteFrames, SECOND_FRAMES);
+        this.animationClip.name = this.path
+        this.animationClip.duration = spriteFrames.length * ANIMATION_SPEED // 这个动画剪辑的周期
+        this.animationClip.wrapMode = this.wrapMode;
+    }
+    // 执行动画
+    run() {
+        this.fsm.animationComponent.addClip(this.animationClip);
+        this.fsm.animationComponent.play(this.path);
+    }
+}
+```
+
+
+
+
