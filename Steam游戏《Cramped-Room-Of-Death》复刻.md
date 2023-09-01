@@ -787,6 +787,156 @@ export default class State {
 }
 ```
 
+## ✅ 使用动画事件 AnimationEvent 
 
+当turn-left 动画执行完后，再回到idle动画，所有我们需要监听turn-left动画结束的回调：
+
+<img width="781" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/d5d2a313-ec17-4204-aed8-dc14b9d95a57">
+
+触发器类型：TRIGGER 类型。
+触发器用于一次性的条件判断，当触发器完成了一次条件判断之后，应该把它设置为未出发状态，也就是把true，设置为false。
+所以，执行完run方法之后，需要执行一个 resetTrigger 方法，将触发器状态设置false：
+
+<img width="822" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/3d5e3904-f7e4-4590-a9fc-32799082c4fe">
+
+至此，就实现了 turn-left动画后，又回到idle动画
+
+## ✅ 提取抽象基类StateMachine
+
+新建基类  StateMachine.ts , 然后拷贝 PlayerStateMachine的代码，修改，看哪些需要保留:
+
+```typescript
+// StateMachine.ts
+
+const { ccclass, property } = cc._decorator;
+
+type ParamsValueType = boolean | number
+
+export interface IParamsValue {
+    type: FSM_PARAMS_TYPE_ENUM,
+    value: ParamsValueType
+}
+export const getInitParamsTrigger = () => {
+    return {
+        type: FSM_PARAMS_TYPE_ENUM.TRIGGER,
+        value: false
+    }
+}
+
+@ccclass
+export abstract class StateMachine extends cc.Component {
+
+    // 当前State
+    private _currentState: State = null
+    // 有限状态机 参数列表
+    params: Map<string, IParamsValue> = new Map()
+    // 状态机列表
+    stateMachines: Map<string, State> = new Map()
+    // 动画组件
+    animationComponent: cc.Animation = null
+    // Promise list
+    waitingList: Array<Promise<cc.SpriteFrame[]>> = []
+
+    getParams(paramName: string) {
+        if (this.params.has(paramName)) {
+            return this.params.get(paramName).value
+        }
+    }
+    setParams(paramName: string, value: ParamsValueType) {
+        if (this.params.has(paramName)) {
+            this.params.get(paramName).value = value
+            this.run()
+            this.resetTrigger()
+        }
+    }
+
+    // 重置触发器
+    resetTrigger() {
+        for (const [_, pValue] of this.params) {
+            if (pValue.type === FSM_PARAMS_TYPE_ENUM.TRIGGER) {
+                pValue.value = false
+            }
+        }
+    }
+
+    get currentState() {
+        return this._currentState
+    }
+    set currentState(newState) {
+        this._currentState = newState
+        this.currentState.run()
+    }
+    // 交给每个子类去实现
+    abstract init(): void
+    abstract run(): void
+}
+
+```
+
+让 PlayerStateMachine 继承自 StateMachine ：
+
+```typescript
+
+@ccclass
+export class PlayerStateMachine extends StateMachine {
+
+    async init() {
+        // animation 组件
+        this.animationComponent = this.addComponent(cc.Animation)
+        // 初始化参数
+        this.initParams()
+        // 初始化状态机
+        this.initStateMachine()
+        // 监听动画
+        this.initAnimationEvent()
+        await Promise.all(this.waitingList)
+    }
+    initParams() {
+        this.params.set(PARAMS_NAME_ENUM.IDEL, getInitParamsTrigger())
+        this.params.set(PARAMS_NAME_ENUM.TURN_LEFT, getInitParamsTrigger())
+    }
+    initStateMachine() {
+        this.stateMachines.set(PARAMS_NAME_ENUM.IDEL, new State(this, 'ui/player/idle/top/idle', cc.WrapMode.Loop))
+        this.stateMachines.set(PARAMS_NAME_ENUM.TURN_LEFT, new State(this, 'ui/player/turnleft/top/turnleft', cc.WrapMode.Normal))
+    }
+
+    initAnimationEvent() {
+        // 动画结束的回调
+        this.animationComponent.on(cc.Animation.EventType.FINISHED, () => {
+            const currentClip = this.animationComponent.currentClip
+            if (!currentClip) {
+                console.log("Current Clip is Null")
+                return
+            }
+            const clipName = currentClip.name
+            const whiteList = ['turn']
+            if (whiteList.some(v => clipName.includes(v))) {
+                this.setParams(PARAMS_NAME_ENUM.IDEL, true)
+            }
+        })
+    }
+    run() {
+        switch (this.currentState) {
+            case this.stateMachines.get(PARAMS_NAME_ENUM.TURN_LEFT):
+            case this.stateMachines.get(PARAMS_NAME_ENUM.IDEL):
+                if (this.params.get(PARAMS_NAME_ENUM.TURN_LEFT).value) {
+                    this.currentState = this.stateMachines.get(PARAMS_NAME_ENUM.TURN_LEFT)
+                } else if (this.params.get(PARAMS_NAME_ENUM.IDEL).value) {
+                    this.currentState = this.stateMachines.get(PARAMS_NAME_ENUM.IDEL)
+                }
+                break;
+            default:
+                this.currentState = this.stateMachines.get(PARAMS_NAME_ENUM.IDEL)
+                break;
+        }
+    }
+}
+```
+
+接着，修改State中的fsm 为 StateMachine：
+
+<img width="676" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/46be56ce-fe45-41c2-8bf5-b45a72ae64d2">
+
+## ✅ 数据与UI分离，提取State和Direction 数据字段作为UI变更入口
 
 
