@@ -939,4 +939,19 @@ export class PlayerStateMachine extends StateMachine {
 
 ## ✅ 数据与UI分离，提取State和Direction 数据字段作为UI变更入口
 
+数据、UI分离思想是什么？
+
+即，我们的任何操作，都应该写改变我们的数据，再改变UI。
+
+<img width="720" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/d22d265c-d470-4fec-bff9-be8195baa653">
+
+对应到`PlayerManager`的`move`方法中，我们不应该直接执行 `fsm`的`setParams`方法，我们应该先改动数据，再通过数据驱动状态机去改边动画UI。
+
+#### 怎么做那？
+
+首先，给 `PlayerManager` 定义两个字段，分别代表当前人物的状态和方向：
+
+
+
+
 
