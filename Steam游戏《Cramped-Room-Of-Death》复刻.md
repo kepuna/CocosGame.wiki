@@ -973,5 +973,155 @@ private _state: ENTITY_STATE_ENUM
 
 ## ✅ 使用子状态机SubStateMachine 实现同状态不同方向的封装
 
+当我们的状态机同一状态，不同方向的动画越来越多的时候，PlayStateMachine代码会越来越多，难以维护。所以，我们提出一个新的概念，叫**子状态机**。
 
+创建一个类：SubStateMachine.ts 
 
+<img width="806" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/460078a5-9f32-4003-9ebe-aa0b01ae2121">
+
+TurnLeftSubStateMachine
+
+```typescript
+const BASE_URL = 'ui/player/turnleft' 
+export default class TurnLeftSubStateMachine extends SubStateMachine {
+    constructor(fsm: StateMachine) {
+        super(fsm)
+        this.stateMachines.set(
+            DIRECTION_ENUM.TOP,
+            new State(fsm, `${BASE_URL}/top`)
+        )
+
+        this.stateMachines.set(
+            DIRECTION_ENUM.BOTTOM,
+            new State(fsm, `${BASE_URL}/bottom`)
+        )
+
+        this.stateMachines.set(
+            DIRECTION_ENUM.LEFT,
+            new State(fsm, `${BASE_URL}/left`)
+        )
+
+        this.stateMachines.set(
+            DIRECTION_ENUM.RIGHT,
+            new State(fsm, `${BASE_URL}/right`)
+        )
+
+    }
+
+    run(): void {
+        // 根据方向参数来判断，当前子状态机应该使用哪个状态
+        const value = this.fsm.getParams(PARAMS_NAME_ENUM.DIRECTION)
+        this.currentState = this.stateMachines.get(DIRECTION_ORDER_ENUM[value as number])
+    }
+}
+```
+
+IdelSubStateMachine
+
+```typescript
+const BASE_URL = 'ui/player/idle'
+export default class IdelSubStateMachine extends SubStateMachine {
+    constructor(fsm: StateMachine) {
+        super(fsm)
+        this.stateMachines.set(
+            DIRECTION_ENUM.TOP,
+            new State(fsm, `${BASE_URL}/top`, cc.WrapMode.Loop)
+        )
+
+        this.stateMachines.set(
+            DIRECTION_ENUM.BOTTOM,
+            new State(fsm, `${BASE_URL}/bottom`, cc.WrapMode.Loop)
+        )
+
+        this.stateMachines.set(
+            DIRECTION_ENUM.LEFT,
+            new State(fsm, `${BASE_URL}/left`, cc.WrapMode.Loop)
+        )
+
+        this.stateMachines.set(
+            DIRECTION_ENUM.RIGHT,
+            new State(fsm, `${BASE_URL}/right`, cc.WrapMode.Loop)
+        )
+
+    }
+
+    run(): void {
+        // 根据方向参数来判断，当前子状态机应该使用哪个状态
+        const value = this.fsm.getParams(PARAMS_NAME_ENUM.DIRECTION)
+        this.currentState = this.stateMachines.get(DIRECTION_ORDER_ENUM[value as number])
+    }
+}
+```
+
+可以看出我们的子状态机中有些代码是完全重复的，下面会继续对子状态机进行一层抽象。
+
+同样，也会对PlayerManager进行一层抽象，因为游戏中不仅有Player，还有敌人，他们有大量属性是一样的，所以会继续抽象一个`EntityManager` 来把一些公用的字段抽象出来。
+
+## ✅ 抽取基类 EntityManager和DirectionSubStateMachine
+
+EntityManager
+
+```typescript
+
+@ccclass
+export default class EntityManager extends cc.Component {
+    x: number = 0
+    y: number = 0
+    fsm: PlayerStateMachine
+    // 人物方向
+    private _direction: DIRECTION_ENUM
+    // 人物状态
+    private _state: ENTITY_STATE_ENUM
+
+    get direction() {
+        return this._direction
+    }
+    set direction(newDirection) {
+        if (newDirection) {
+            this._direction = newDirection
+            this.fsm.setParams(PARAMS_NAME_ENUM.DIRECTION, DIRECTION_ORDER_ENUM[newDirection])
+        }
+    }
+
+    get state() {
+        return this._state
+    }
+    set state(newState) {
+        if (newState) {
+            this._state = newState
+            this.fsm.setParams(this._state, true)
+        }
+    }
+
+    async init(params: IEntity) {
+        // 添加sprite组件
+        const sprite = this.node.addComponent(cc.Sprite)
+        sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM
+        sprite.node.setContentSize(TILE_WIDTH * 4, TILE_HEIGHT * 4)
+
+        this.x = params.x
+        this.y = params.y
+        this.direction = params.direction //DIRECTION_ENUM.TOP
+        this.state = params.state //ENTITY_STATE_ENUM.IDEL
+    }
+
+    update() {
+        this.node.setPosition(this.x * TILE_WIDTH - TILE_WIDTH * 1.5, -this.y * TILE_HEIGHT + TILE_HEIGHT * 1.5)
+    }
+}
+```
+
+DirectionSubStateMachine
+
+```typescript
+export default class TurnLeftSubStateMachine extends SubStateMachine {
+    run(): void {
+        // 根据方向参数来判断，当前子状态机应该使用哪个状态
+        const value = this.fsm.getParams(PARAMS_NAME_ENUM.DIRECTION)
+        this.currentState = this.stateMachines.get(DIRECTION_ORDER_ENUM[value as number])
+    }
+}
+```
+
+让子状态机 IdelSubStateMachine 和 TurnleftSubStateMachine 都继承自 DirectionSubStateMachine。
+让PlayerManager继承自  EntityManager
