@@ -949,9 +949,29 @@ export class PlayerStateMachine extends StateMachine {
 
 #### 怎么做那？
 
-首先，给 `PlayerManager` 定义两个字段，分别代表当前人物的状态和方向：
+首先，给 `PlayerManager` 定义两个字段，分别代表当前人物的状态和方向，并给两个字段添加get和set：
 
+```typescript
+// 人物方向
+private _direction: DIRECTION_ENUM
+// 人物状态
+private _state: ENTITY_STATE_ENUM
+```
 
+在执行move方法时，先改变state和direction，然后再驱动fsm的setParams 方法执行。
+
+新增一个代表方向的参数枚举：
+
+<img width="451" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/26ff3d15-af6d-4bd6-877c-29bf3252ea3a">
+
+在initParams中初始化这个参数：
+
+<img width="795" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c57af224-64d3-4647-9a25-c5bf3e598caa">
+
+左转时也需要判断当前方向：
+<img width="829" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/6c7c79d8-8b5b-4d6a-8e3f-f8207dbe5ded">
+
+## ✅ 使用子状态机SubStateMachine 实现同状态不同方向的封装
 
 
 
