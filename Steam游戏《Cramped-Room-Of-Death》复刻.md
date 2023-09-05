@@ -1125,3 +1125,8 @@ export default class TurnLeftSubStateMachine extends SubStateMachine {
 
 让子状态机 IdelSubStateMachine 和 TurnleftSubStateMachine 都继承自 DirectionSubStateMachine。
 让PlayerManager继承自  EntityManager
+
+## ✅ 整体结构图
+
+<img width="1424" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/8bd8ac62-253a-45f5-b317-231b78ec3bef">
+
