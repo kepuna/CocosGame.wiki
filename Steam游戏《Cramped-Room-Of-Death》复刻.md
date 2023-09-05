@@ -1130,3 +1130,25 @@ export default class TurnLeftSubStateMachine extends SubStateMachine {
 
 <img width="1424" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/8bd8ac62-253a-45f5-b317-231b78ec3bef">
 
+## ✅ 为TileManager 添加碰撞检测所需属性 moveable、turnable
+
+<img width="705" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/e8053a7b-50f0-4f77-add5-70a07d101fa8">
+
+
+增加type，然后根据type来设置moveable、turnable成员字段
+
+<img width="940" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/e38030b6-0831-44d3-8f3a-ce7439c24688">
+
+需要将type类型保存到`DataManager`里，这样PlayerManager在执行move方法时，才能根据每个瓦片的 moveable、turnable决定人物能不能走，能不能转。
+所以在DataManager中新增一个字段：
+
+```typescript
+tileInfo: Array<Array<TileManager>>
+```
+接着，在TileMapManager中将数据存入 DataManager
+
+<img width="1206" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/4177b923-f52f-4951-9a66-c5f2130f374b">
+
+接着，我们就可以在PlayerManager的move方法里，拿到瓦片信息了： `DataManager.Instance.tileInfo`. 然后就可以根据moveable 和turnable字段来判断人物能不能走，能不能转
+
+## ✅ 完成Player和TileMap的碰撞检测
