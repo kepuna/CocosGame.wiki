@@ -973,7 +973,25 @@ private _state: ENTITY_STATE_ENUM
 
 ## ✅ 使用子状态机SubStateMachine 实现同状态不同方向的封装
 
-当我们的状态机同一状态，不同方向的动画越来越多的时候，PlayStateMachine代码会越来越多，难以维护。所以，我们提出一个新的概念，叫**子状态机**。
+当我们状态机的同一状态，不同方向的动画越来越多的时候，PlayStateMachine代码会越来越多，难以维护。
+
+比如，turnleft左转状态：
+
+* 人物面向top时，有左转状态
+* 人物面向bottom时，有左转状态
+* 人物面向left时，有左转状态
+* 人物面向right时，有左转状态
+
+再比如，idle状态：
+
+* 人物面向top时，有idle状态
+* 人物面向bottom时，有idle状态
+* 人物面向left时，有idle状态
+* 人物面向right时，有idle状态
+
+再比如，turnright右转状态、attack 攻击状态... 都是同理的。
+
+所以，我们提出一个新的概念，叫**子状态机**。
 
 创建一个类：SubStateMachine.ts 
 
