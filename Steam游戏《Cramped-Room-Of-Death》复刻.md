@@ -1152,3 +1152,100 @@ tileInfo: Array<Array<TileManager>>
 接着，我们就可以在PlayerManager的move方法里，拿到瓦片信息了： `DataManager.Instance.tileInfo`. 然后就可以根据moveable 和turnable字段来判断人物能不能走，能不能转
 
 ## ✅ 完成Player和TileMap的碰撞检测
+
+```typescript
+
+// 是否撞了
+willBlock(inputDirection: CONTROLLER_ENUM): boolean {
+        const { targetX, targetY, direction } = this
+        const { tileInfo } = DataManager.Instance
+
+        if (inputDirection === CONTROLLER_ENUM.TOP) {
+            // 如果输入的 top,此时人物本身也是top
+            if (direction === DIRECTION_ENUM.TOP) {
+                const playerNextY = this.y - 1
+                const weaponNextY = this.y - 2
+                if (playerNextY < 0) {
+                    return true
+                }
+                // 拿到人物的下一个瓦片
+                const playerTile = tileInfo[this.x][playerNextY]
+                const weaponTile = tileInfo[this.x][weaponNextY]
+                if (playerTile && playerTile.moveable && (!weaponTile || weaponTile.turnable)) {
+
+                } else {
+                    return true
+                }
+            }
+        } else if (inputDirection === CONTROLLER_ENUM.TURN_LEFT) {
+            let nextX
+            let nextY
+            // 如果人物面向是朝上的话，需要的瓦片就是 y-1，x-1
+            if (direction === DIRECTION_ENUM.TOP) {
+                nextX = this.x - 1
+                nextY = this.y - 1
+            } else if (direction === DIRECTION_ENUM.BOTTOM) {
+                nextX = this.x + 1
+                nextY = this.y + 1
+            } else if (direction === DIRECTION_ENUM.LEFT) {
+                nextX = this.x - 1
+                nextY = this.y + 1
+            } else if (direction === DIRECTION_ENUM.RIGHT) {
+                nextX = this.x + 1
+                nextY = this.y - 1
+            }
+
+            // 接着判断3个瓦片是否 turnable，moveable
+            if ((!tileInfo[this.x][nextY] || tileInfo[this.x][nextY].turnable) &&
+                (!tileInfo[nextX][this.y] || tileInfo[nextX][this.y].turnable) &&
+                (!tileInfo[nextX][nextY] || tileInfo[nextX][nextY].turnable)) {
+                // empty
+                console.log('empty')
+            } else {
+                return true
+            }
+        }
+        return false
+}
+```
+
+## ✅ 为Player碰撞添加动画效果
+
+添加参数枚举 向前撞 BLOCK_FRONT：
+
+<img width="493" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/83914859-982c-40a8-b8fe-f21f6f3c617d">
+
+然后，在PlayerStateMachine 中注册参数：
+
+<img width="826" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/20114eb5-f302-46f2-ab09-6ba729abea68">
+
+然后，在PlayerStateMachine 中注册状态机：
+
+<img width="689" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/bb18b386-9350-4c42-9ad7-61d631758356">
+
+接着，修改PlayerStateMachine的run方法：
+
+
+<img width="1160" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/17a90c91-5f40-46eb-8235-0fa46f51552d">
+
+然后，回到PlayerManager，在willBlock 向前撞的时候，修改state：
+
+<img width="1009" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/071dc768-e003-418e-abcb-f702356210de">
+
+撞了之后，回到idle状态：
+
+<img width="906" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/08e13a50-7b69-4467-89e1-066a198e5dae">
+
+
+左转撞也同理：
+
+* 新建 BlockFrontSubStateMachine
+* 增加参数枚举 ： BLOCK_TURN_LEFT
+* 增加ENTITY_STATE_ENUM 状态枚举 ： BLOCK_TURN_LEFT
+* 回到PlayerStateMachine 注册参数，注册状态机, 在run方法增加case处理
+* 回到 PlayerManager 在willBlock 左转撞的时候，修改state
+
+## ✅ 实现敌人木骷髅WoodenSkeleton的渲染
+
+创建 WoodenSkeletonManager
+
