@@ -1308,6 +1308,69 @@ Player出生的时候，就应该让敌人看着Player。 Player每走一步，�
 
 ## ✅ 完成木骷髅WoodenSkeleton 攻击逻辑以及动画
 
+Player移动结束，看是否进入敌人的攻击范围，如果进入敌人攻击范围，敌人就会主动攻击
+
+<img width="868" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/55729e14-9049-4873-8f32-9bdd9c042449">
+
+
+接着，创建 AttackSubStateMachine 子状态机：
+
+<img width="1120" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/405e1ee9-8aac-439c-b13d-837b8a01a4e2">
+
+然后，去 WoodenSkeletonStateMachine 中添加参数ATTACK，注册子状态机 AttackSubStateMachine
+
+<img width="927" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/71c63917-8f42-4f71-a4a1-a1c45d132cf0">
+
+接着，改下 WoodenSkeletonStateMachine 中的run方法，加入 attack相关逻辑
+
+<img width="1077" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/fb0d8f04-0457-4cfe-b6eb-485f9c7c5cd4">
+
+攻击动画结束，回到idle状态，
+
+<img width="891" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/750ecbe1-6a89-4b71-8686-ec9956db67e3">
+
+## ✅ 完成Player死亡逻辑以及动画
+
+敌人攻击的时候，需要通知玩家，玩家需要查看自己是否到达死亡状态。
+
+* 定义事件枚举：ATTACK—PLAYER
+* 在onAttack() 发送 ATTACK—PLAYER 事件
+* 游戏中是有2中死法，一种空中死 AIRDEATH，一种地面死 DEATH，所以定义两种死亡状态
+* 在PlayerManager中监听 ATTACK—PLAYER 事件，执行 onDead 方法
+
+<img width="503" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/51218bfd-c3ab-4234-a50b-d5f0e2bb40d4">
+
+* 接着，给玩家添加死亡动画，创建 DeathSubStateMachine.ts 子状态机:
+
+<img width="968" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/1d4852ad-68fa-41af-b5d4-89ced2d1a110">
+
+* 接着在 PlayerStateMachine 中注册参数，注册状态机：
+
+<img width="1076" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/a121c94a-b019-4749-bc87-243510e60882">
+
+* 在 PlayerStateMachine 中改下run方法，增加 DEATH相关case，更新currentState 状态：
+
+<img width="988" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/1d90b284-8a13-43d8-8309-b195635046a1">
+
+至此，人物收到攻击，就可以播放死亡动画了。
+
+<img width="339" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/5add7a2a-609a-4307-b175-cd9521f15d22">
+
+这里，还有问题，人物死亡后，还可以移动，
+
+<img width="1014" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/db53cf1c-6d25-4f1c-bb86-f5f3ec31dc8d">
+
+<img width="1008" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/bcb1d7e6-417a-4c84-9627-e3d60e28daf1">
+
+同样，敌人不能再攻击，已经死亡的玩家。
+
+<img width="1033" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/79f2c5ad-1ef2-45fa-8e01-bd176332b803">
+
+## ✅ 完成Player攻击逻辑以及动画
+
+
+
+
 
 
 
