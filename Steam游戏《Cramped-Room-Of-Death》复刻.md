@@ -1266,4 +1266,53 @@ willBlock(inputDirection: CONTROLLER_ENUM): boolean {
 ## ✅ 实现敌人木骷髅WoodenSkeleton的渲染
 
 创建 WoodenSkeletonManager
+创建 WoodenSkeletonStateMachine 状态机
+
+<img width="983" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/7ae144ed-40c8-497b-863d-55e4f7dff981">
+
+
+创建 IdelSubStateMachine 子状态机
+在BattleManager中增加 generateEnemies 方法
+
+## ✅ 实现敌人WoodenSkeleton 木骷髅朝向Player的逻辑
+
+Player出生的时候，就应该让敌人看着Player。 Player每走一步，敌人就应该判断一下Player当前在敌人的什么方位。然后根据Player所在的方位，来改变自己的朝向Direction。
+
+首先，需要让Player移动结束时，触发一个事件。增加事件枚举： PLAYER_MOVE_END
+
+接着，在PlayerManager中move方法中触发 PLAYER_MOVE_END
+ 
+在 WoodenSkeletonManager 里监听 PLAYER_MOVE_END 事件，执行 onChangeDirection 方法：
+
+<img width="906" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/d2fbb144-88b3-4e38-8904-a70e90ca87c4">
+
+
+![image](https://github.com/kepuna/CocosGame/assets/9129983/3848a658-f566-4241-95df-9281434aefb7)
+
+这里有一点需要注意，生成玩家和生成敌人的代码其实都是异步的：
+
+<img width="880" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/8122eac9-a10c-4586-b47d-12543d199682">
+
+因为这两个方法内部都涉及到 `async init` 资源的异步加载。所以，玩家可能会比敌人生成的晚，所以在人物生成后，需要额外提醒敌人玩家已生成，敌人可以关注玩家了。
+
+* 新增Event事件：PLAYER_BORN
+* 在 generatePlayer方法中发送 PLAYER_BORN 事件
+* 在 WoodenSkeletonManager 中监听 PLAYER_BORN 事件
+* 接着，修改 BattleManager 中几个 generateXXX方法为 async
+
+<img width="841" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/78ab2b2f-8d24-4d75-ac19-26bc2020d8b9">
+
+这样，游戏启动后，玩家一生成完毕，敌人就收到事件，根据玩家的位置，改变自身朝向了：
+
+<img width="367" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/badeb99c-cbad-4cee-b1f1-bc2a53fb2178">
+
+## ✅ 完成木骷髅WoodenSkeleton 攻击逻辑以及动画
+
+
+
+
+
+
+
+
 
