@@ -1368,6 +1368,77 @@ Player移动结束，看是否进入敌人的攻击范围，如果进入敌人�
 
 ## ✅ 完成Player攻击逻辑以及动画
 
+* 增加判断，判断玩家输入时，当前是否为 willAttack 攻击中
+
+<img width="1005" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/5f161443-2412-44dd-8df5-7b128351b172">
+
+* 增加 willAttack 方法
+
+* 新建 AttackSubStateMachine 子状态机
+* 回到 PlayerStateMachine 中注册 ATTACK 参数，注册 AttackSubStateMachine 子状态机，然后在run方法中增加case，更新currentStat
+* 攻击完回到idle状态
+
+## ✅ 完成WoodenSkeleton 死亡逻辑以及动画
+
+当玩家改变为ATTACK状态时，通知敌人切换为死亡状态，播放死亡动画
+
+* 新增事件枚举 ： ATTACK_ENEMY 
+* 在PlayerManager的 inputHandler方法中发送事件
+
+<img width="988" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/9a853c78-3bb4-4344-a5fc-b7cf78d4a12d">
+
+* 回到 WoodenSkeletonManager ，监听ATTACK_ENEMY事件,执行onDead方法
+
+这里有个问题，因为我们游戏中有多个敌人，所以PlayerManager 的willAttack 方法不应该返回一个boolean值，应该返回敌人的一个`唯一标识`。 
+在 EntityManager 中新建一个 唯一标识的字段，id:string ，如何生成这个唯一标识？
+
+<img width="1223" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/b9514070-bbd2-468f-ab49-1bd7555fc187">
+
+只有攻击的敌人id，等于当前唯一标识id，才切换死亡状态
+
+<img width="586" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/5f5eaf6d-b5ca-4a7c-95b6-554b3ae9f5e9">
+
+接着，增加敌人死亡动画：
+
+* 新建敌人的死亡子状态机 DeathSubStateMachine
+* 然后在 WoodenSkeletonStateMachine 中注册参数：DEATH，注册子状态机 DeathSubStateMachine, 
+* 修改run方法增加 DEATH的case，更新currentState
+
+<img width="331" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/34978324-c822-483c-9083-b81762fca7ce">
+
+至此，玩家攻击敌人，敌人死亡动画就完成了。
+
+增加过滤，不要让玩家再攻击死掉的敌人。
+
+<img width="1136" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/b069eb5a-d1cb-437b-9688-67d6f0dbadec">
+
+<img width="827" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c2ae883a-dc26-498d-834f-153eefc7ebe7">
+
+## ✅ 完成木门Door的渲染和开门逻辑
+
+当杀掉所有的敌人，门就会打开，然后消失。
+
+* 新建 DoorManager
+* 新建 DoorStateMachine 状态机
+* 新建的门的子状态机 IdelSubStateMachine 和 DeathSubStateMachine
+* 注册参数，注册状态机
+* 在BattleManager 生成门
+
+<img width="1021" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/5a66198c-f2cb-477f-b0a7-c00644ca02cc">
+
+在PlayerManager中触发open：
+
+<img width="758" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/951ef113-89f6-42bd-9934-ee18d2700f4c">
+
+在BattleManager 生成门
+
+<img width="585" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c0fe6447-16ba-40cb-8f17-cf030ed85f66">
+
+
+
+
+
+
 
 
 
