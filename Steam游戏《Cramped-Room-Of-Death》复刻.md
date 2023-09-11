@@ -1435,8 +1435,84 @@ Player移动结束，看是否进入敌人的攻击范围，如果进入敌人�
 <img width="585" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c0fe6447-16ba-40cb-8f17-cf030ed85f66">
 
 
+## ✅ 完成铁骷髅 Iron Skeleton 并提取基类 EnemyManager
+
+* 新建 IronSkeletonManager.ts
+* 新建 IronSkeletonStateMachine.ts 
+* 新建基类 EnemyManager
+
+铁骷髅只有2中状态：
+
+<img width="870" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/ee047851-f953-4737-8acb-bfd55301e195">
+
+<img width="856" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/8d709272-b530-4a37-948a-ec0eb75cf11a">
+
+## ✅ 30- 完成Player与骷髅、门的碰撞检测
+
+继续扩展PlayerManager的 `willBlock` 方法。 对门和骷髅也进行碰撞检测：
+
+<img width="832" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/0b251748-dedf-493e-abcd-c953a362edb7">
+
+如果人站的地方，或者枪站的地方，有一个地方有门的话，人物就不能往前走：
+
+<img width="1102" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/bc2eb71f-d7b4-4d9a-87f5-c2cc3a8fa7d0">
 
 
+## ✅ 31- 完成地裂陷阱Burst 和 Player空中死动画
+
+地裂陷阱，它有3种状态： idle状态；人物踩上去时它会变成attack状态；当人物移开它会变成死亡状态。
+
+新建 BurstStateMachine
+
+* initAnimationEvent 不需要
+* Run方法不用改，三种状态
+
+新建BurstManager.ts
+
+增加玩家空中死的动画，增加空中死子状态机，注册参数，注册状态机，改下run方法增加case：
+
+## ✅ 32- 完成SpikesOne陷阱 - 地刺陷阱渲染
+
+地刺陷阱一共有4种： 1刺、2刺、3刺、4刺. 我们会把每一种刺当作一种子状态，具体每一个刺的当前点数，作为状态机的一个参数，我们根据这两个参数来决定当前的地刺播放什么动画。
+
+* 创建 SpikesManager
+
+<img width="771" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/99751327-0352-440a-89b9-1638054ceaca">
+
+* 新增两个参数枚举类型，在状态机中注册参数时用到：
+
+<img width="592" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/ef971118-e914-4a1e-8b7b-f37a660888f1">
+
+更新参数值的时候，也会用到：
+
+<img width="802" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/9e17c8e3-f3a4-4071-815f-927f0ca1a9bd">
+
+* 初始化时的参数类型
+
+<img width="435" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/e4f6f09b-7adb-43b8-b03c-ee5cbef2ffba">
+
+
+* 地刺类型：
+
+<img width="490" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c551090f-cc2e-46be-b155-c6d4b1c98430">
+
+* 根据 地刺类型type 来决定totalCount
+<img width="532" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/09562012-30b4-4545-bb3e-298e4beac7ec">
+
+
+
+➡️ 新建 SpikesStateManchine
+
+<img width="1009" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/2ab43261-04b3-4a40-9514-2c2ed6c2d25c">
+
+<img width="1129" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c361a392-2259-4c38-9328-287452df813e">
+
+
+新建子状态机 SpikesOneSubStateMachine
+
+<img width="1096" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/936d9fee-2cc6-418b-bdf0-8bfe3da31fdf">
+
+## ✅ 完成二三四地刺陷阱渲染
 
 
 
