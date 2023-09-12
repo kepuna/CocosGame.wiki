@@ -1548,6 +1548,13 @@ Player移动结束，看是否进入敌人的攻击范围，如果进入敌人�
 
 <img width="793" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/92f2c8ab-b891-4236-a30f-5ecc41c3e854">
 
+检测玩家是否到达本关卡终点，切换下一关：
+
+
+<img width="972" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c304ff01-b900-4c82-8448-60c00a1a72df">
+
+
+## ✅ 完成移动生成烟雾
 
 
 
