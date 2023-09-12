@@ -1514,7 +1514,39 @@ Player移动结束，看是否进入敌人的攻击范围，如果进入敌人�
 
 ## ✅ 完成二三四地刺陷阱渲染
 
+* 抽取地刺的子状态机基类：SpikesSubStateMachine
 
+<img width="1093" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/b48c529e-206f-4f9d-93ad-05c84023b9ca">
+
+* 然后让 SpikesOneSubStateMachine 删除run方法， 继承 SpikesSubStateMachine，
+* 创建SpikesTwoSubStateMachine.ts 二刺的子状态机，继承 SpikesSubStateMachine
+* 创建三刺、四刺的子状态机，继承 SpikesSubStateMachine
+* 回到 SpikesStateMachine，注册二刺、三刺、四刺的子状态机; 修改run 方法
+
+<img width="999" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/8e6c745d-60ef-49f8-8a65-6c20865bc545">
+
+<img width="925" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/023576fc-f260-421c-b412-d0772b2b540e">
+
+* 修改BattleManager中的 generateSpikes方法中 SPIKES_ONE为  SPIKES_TWO、SPIKES_THREE... 看测试效果
+
+## ✅ 完成Spikes循环播放以及攻击Player效果
+
+玩家移动时，地刺切换不同点数。
+在SpikesManager中监听玩家的移动
+
+## ✅ 通过Level文件动态生成所有Entity实体并实现通关逻辑
+
+<img width="707" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/83012c7a-f84b-42a3-9922-87ed6c075d98">
+
+<img width="1228" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/eede43f4-dc4c-4bc7-a6d2-0f076bbf3b29">
+
+<img width="651" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/fd8fcd5a-2225-4ab8-b70e-06d2d98d9b77">
+
+<img width="789" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/3554e799-a4cd-4992-921c-419f4d935fdc">
+
+在 onLoad 添加测试，之后想看其他level的情况，直接修改levelIndex即可：
+
+<img width="793" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/92f2c8ab-b891-4236-a30f-5ecc41c3e854">
 
 
 
