@@ -1557,10 +1557,159 @@ Player移动结束，看是否进入敌人的攻击范围，如果进入敌人�
 ## ✅ 完成移动生成烟雾
 
 
+烟雾只有2种状态：1种渐隐状态，1种死亡状态
+
+* 创建SmokeManager.ts 
+* 创建 SmokeStateMachine.ts 
+* 创建烟雾的两种子状态机：IdleSubStateMachine 和 DeathSubStateMachine
+* 回到 SmokeStateMachine 中注册参数、注册状态机
+* 监听idle状态动画结束，切换为death状态
+
+<img width="959" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/bfc6ae33-3df0-40db-b02d-20b660b8c438">
+
+* 因为是玩家移动时生成烟雾，所以要监听玩家的移动，回到PlayManager的move方法中，调用showSmoke方法
+
+<img width="816" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/f39a71af-f192-4a09-873d-6149c0bf946c">
+
+* 回到BattleManager 监听 SHOW_SMOKE 事件
+
+```typescript
+  EventManager.Instance.on(EVENT_ENUM.SHOW_SMOKE, this.generateSmoke, this)
+```
+
+<img width="1087" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/8928a4af-9a9a-49c5-89f9-28c3978c979a">
 
 
+这里需要注意一点，因为烟雾死亡是空状态，并没有图片，所以原来State中动画相关的逻辑需要修改下：
+
+<img width="1140" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/65b5b0f5-7b1c-4163-bb31-0416e2833175">
+
+这样烟雾才能切换到death死亡状态，不然烟雾会停留到idle状态的最后一帧，就会显示一个小白点。
+
+## ✅ 完成DrawManager组件实现屏幕渐入渐出效果
+
+创建一个DrawManager
+
+添加Graphics组件
+
+## ✅ 通过FaderManager单例统一管理渐入渐出效果
+
+因为渐入渐出效果，是几个场景公用的，所以我们需要一个持久的节点在不同的场景中进行保存。
+所以，这里会使用到脚本组件中，一个叫常驻组件的方法来实现常驻节点。
+
+创建单例 FaderManager
+
+<img width="692" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/fa626ded-2416-43aa-8d4e-eee6da407844">
+
+在 BattleManager 中用 FaderManager：
+
+<img width="884" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/a2a8f177-649c-41fe-9cd7-56980441753c">
 
 
+## ✅ 使用Sin正弦函数实现震动效果Shake
+
+创建脚本ShakeManager：
+
+<img width="581" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/565d93f9-99a4-4c89-8e22-473a93f15401">
+
+<img width="969" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c58aea57-17ed-41f7-a87a-a45657ea0caa">
+
+
+给舞台添加 ShakeManager 脚本
+
+<img width="717" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/ec818cb6-d08a-4f81-8548-0fcf17e6dee2">
+
+
+我们需要一个让Shake停下来的方法，因为可能在adaptPos 你还在震动，显然不太好。
+
+<img width="817" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c9499cfd-5842-41f7-8e78-642d8f93d493">
+
+## ✅ 完善4个方向的震动
+
+PlayerManager中willBlock时震动方向就不能写死了：
+
+<img width="833" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/bec20adb-feea-4707-9886-859048eb02bb">
+
+需要根据当前输入的方向是上，还是下，左，右来设置 willBlock 时震动的方向
+
+<img width="1160" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/e5bf792c-364a-43cd-9c43-b22582b8a158">
+
+## ✅ 补全Player攻击震动效果和地裂陷阱下坠震动效果
+
+玩家攻击敌人的震动效果，因为不是发生在我们攻击的第一帧，所以我们需要使用动画的帧事件来实现。当动画执行到具体的某一帧才执行震动效果。
+
+
+* 首先，需要封装一个事件的对象，然后把这个对象 push进 animationClip的events数组里
+* 所以，在State的构造函数里，需要加一个参数来接收这个事件对象
+
+<img width="827" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/066aed31-2a98-4055-8c62-1b2387a5a01a">
+
+来到Player的 AttackSubStateMachine子状态机里, 重新更新 new State（）的逻辑：
+
+<img width="977" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/a0638fdc-0c59-469c-bbac-aef218723623">
+
+回到PlayerManager中增加 onAttackShake 方法：
+
+<img width="726" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/0d8b551f-36a8-400e-9368-1af16c01b115">
+
+➡️ 地裂陷阱的震动
+
+到BurstManager 中，当地裂切换到死亡状态时，震动一下：
+
+<img width="1014" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c65715ed-6b98-4dde-baa5-cd06a3af0494">
+
+
+## ✅ 42- 撤回功能，完成Record和Revoke函数
+
+撤回功能很简单。我们在移动或者是攻击时，把场景中所有实体Entity的x、y、state、direction 等信息都保存成一个数据，存到DataManager中。
+
+当玩家按 Undo按钮时，我们再把数据重新赋值给场景中的实体，这样就实现撤回了。
+
+首先，来到DataManager，需要一个保存数据的数组：`records: IRecord[]`
+
+然后，回到BattleManager，新增 record方法和revoke方法
+
+<img width="877" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/2d3dc750-cdab-4266-8211-e472c88005d7">
+
+<img width="995" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/0cdd8883-9323-4b4f-953b-2a880067acab">
+
+## ✅ 43- 撤销功能，使用保存的数据实现数据和UI的还原
+
+增加2个事件枚举：
+
+<img width="669" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/b719989b-f022-4770-b579-99ac6e3d0d31">
+
+回到BatterManager 注册事件监听：
+
+<img width="909" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/7659f88b-cc47-4ea3-935f-9ce01d95c71d">
+
+接着，来到PlayerManager中触发事件：
+
+<img width="606" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/b6c1476a-51b4-47a5-966d-ff872108babc">
+
+<img width="732" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c9853dba-7cfb-4c74-8c5d-e6ee3940cdfc">
+
+接着，创建Menu节点，制作顶部三个按钮, 并创建MenuManager：
+
+<img width="295" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/665069a1-25bd-4dbb-890c-6300ce9866d2">
+
+<img width="695" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/50d1e340-27e2-43c1-b75c-c280535f2ddb">
+
+接着，在BattleManager中监听 RESTART_LEVEL，QUIT_BATTLE，REVOKE_STEP 等事件
+
+## ✅ 完成Start场景、Battle场景Menu UI和过渡效果
+
+* 新建Start Scene， 布局UI
+* 创建StartManager
+
+<img width="759" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/c9f7b3e5-c623-4293-a890-7fbee54e4b33">
+
+* 避免Start场景切换到Battle场景时会闪一下，我们在Battle中增加一个字段标识 ： inited：boolean
+
+<img width="876" alt="image" src="https://github.com/kepuna/CocosGame/assets/9129983/ccf4cc5d-6fea-4b88-b19a-c86178b0907b">
+
+
+## ✅ 完成Loading资源加载场景
 
 
 
